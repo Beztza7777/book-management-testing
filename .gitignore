@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+allure-results/
+allure-report/
+*.log
+.DS_Store
+instance/
+*.db

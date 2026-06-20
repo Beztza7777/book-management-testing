@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}我的收藏 - 图书管理系统{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-heart text-danger"></i> 我的收藏</h4>
+
+{% if favorites %}
+<div class="table-responsive" id="favorites-table">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>书名</th>
+                <th>作者</th>
+                <th>ISBN</th>
+                <th>分类</th>
+                <th>收藏时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fav in favorites %}
+            <tr class="favorite-row" data-book-id="{{ fav['book_id'] }}">
+                <td>{{ fav['title'] }}</td>
+                <td>{{ fav['author'] }}</td>
+                <td><small class="text-muted">{{ fav['isbn'] }}</small></td>
+                <td><span class="badge bg-secondary">{{ fav['category'] }}</span></td>
+                <td><small>{{ fav['created_at'][:10] }}</small></td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger btn-favorite-remove"
+                            data-book-id="{{ fav['book_id'] }}">
+                        <i class="bi bi-heartbreak"></i> 取消收藏
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state" id="empty-favorites">
+    <i class="bi bi-heart"></i>
+    <h5 class="mt-3">收藏列表为空</h5>
+    <p class="text-muted">去<a href="{{ url_for('book_list') }}">图书列表</a>发现喜欢的图书吧</p>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('.btn-favorite-remove').forEach(btn => {
+    btn.addEventListener('click', async function() {
+        const bookId = this.dataset.bookId;
+        const resp = await fetch(`/favorites/toggle/${bookId}`, { method: 'POST' });
+        const data = await resp.json();
+        if (data.status === 'removed') {
+            this.closest('tr').remove();
+            if (!document.querySelector('.favorite-row')) {
+                location.reload();
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

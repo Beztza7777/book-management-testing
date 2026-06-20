@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}个人中心 - 图书管理系统{% endblock %}
+{% block content %}
+<div class="row">
+    <!-- 个人信息编辑 -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person-circle"></i> 个人信息</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('profile') }}" id="profile-form" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">用户名</label>
+                        <input type="text" class="form-control-plaintext" value="{{ user['username'] }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="real_name" class="form-label">真实姓名</label>
+                        <input type="text" class="form-control" id="real_name" name="real_name"
+                               value="{{ user['real_name'] or '' }}" maxlength="50">
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">邮箱</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="{{ user['email'] or '' }}" placeholder="example@mail.com">
+                        <div class="invalid-feedback" id="email-error">请输入有效的邮箱地址</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">手机号码</label>
+                        <input type="tel" class="form-control" id="phone" name="phone"
+                               value="{{ user['phone'] or '' }}" placeholder="11位手机号码" maxlength="11">
+                        <div class="invalid-feedback" id="phone-error">请输入有效的11位手机号码</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="btn-save-profile">
+                        <i class="bi bi-check-lg"></i> 保存修改
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 修改密码 -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-lock"></i> 修改密码</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('change_password') }}" id="password-form" novalidate>
+                    <div class="mb-3">
+                        <label for="old_password" class="form-label">当前密码</label>
+                        <input type="password" class="form-control" id="old_password" name="old_password"
+                               placeholder="请输入当前密码" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">新密码</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password"
+                               placeholder="至少6个字符" required minlength="6">
+                        <div class="form-text">新密码至少需要6个字符</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">确认新密码</label>
+                        <input type="password" class="form-control" id="confirm_password"
+                               name="confirm_password" placeholder="再次输入新密码" required>
+                        <div class="invalid-feedback" id="confirm-error">两次输入的密码不一致</div>
+                    </div>
+                    <button type="submit" class="btn btn-warning" id="btn-change-password">
+                        <i class="bi bi-shield-check"></i> 修改密码
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 账户信息 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> 账户信息</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0" id="account-info">
+                    <dt class="col-sm-2">用户ID</dt>
+                    <dd class="col-sm-4">{{ user['id'] }}</dd>
+                    <dt class="col-sm-2">注册时间</dt>
+                    <dd class="col-sm-4">{{ user['created_at'][:10] if user['created_at'] else '-' }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+// 前端密码一致性校验
+document.getElementById('confirm_password').addEventListener('input', function() {
+    const newPwd = document.getElementById('new_password').value;
+    if (this.value && newPwd !== this.value) {
+        this.classList.add('is-invalid');
+    } else {
+        this.classList.remove('is-invalid');
+    }
+});
+</script>
+{% endblock %}

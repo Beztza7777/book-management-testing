@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑图书' if action == 'edit' else '添加图书' }} - 图书管理系统{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="mb-4">
+                    <i class="bi bi-{{ 'pencil' if action == 'edit' else 'plus-circle' }} text-primary"></i>
+                    {{ '编辑图书' if action == 'edit' else '添加图书' }}
+                </h4>
+                <form method="POST"
+                      action="{{ url_for('book_edit', book_id=book['id']) if action == 'edit' else url_for('book_add') }}"
+                      id="book-form" novalidate>
+                    <div class="mb-3">
+                        <label for="title" class="form-label">书名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="title" name="title"
+                               value="{{ book['title'] if book else '' }}"
+                               placeholder="请输入书名" required maxlength="200">
+                    </div>
+                    <div class="mb-3">
+                        <label for="author" class="form-label">作者 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="author" name="author"
+                               value="{{ book['author'] if book else '' }}"
+                               placeholder="请输入作者" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <label for="isbn" class="form-label">ISBN</label>
+                        <input type="text" class="form-control" id="isbn" name="isbn"
+                               value="{{ book['isbn'] if book else '' }}"
+                               placeholder="国际标准书号" maxlength="20">
+                    </div>
+                    <div class="mb-3">
+                        <label for="category" class="form-label">分类</label>
+                        <select class="form-select" id="category" name="category">
+                            {% set cats = ['未分类','编程技术','软件工程','计算机科学','计算机网络',
+                                           '人工智能','数据库','操作系统'] %}
+                            {% for c in cats %}
+                            <option value="{{ c }}" {% if book and book['category'] == c %}selected{% endif %}>
+                                {{ c }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">简介</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                                  placeholder="请输入图书简介" maxlength="500">{{ book['description'] if book else '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="stock" class="form-label">库存数量</label>
+                        <input type="number" class="form-control" id="stock" name="stock"
+                               value="{{ book['stock'] if book else 1 }}"
+                               min="0" max="999">
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" id="btn-save-book">
+                            <i class="bi bi-check-lg"></i> {{ '保存修改' if action == 'edit' else '添加图书' }}
+                        </button>
+                        <a href="{{ url_for('book_list') }}" class="btn btn-secondary" id="btn-cancel">
+                            <i class="bi bi-x-lg"></i> 取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
